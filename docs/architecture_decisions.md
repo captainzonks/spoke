@@ -7,8 +7,8 @@ architecture_decisions.md - Architecture decision records
 Description: Key architecture decisions and rationale
 Author: Matt Barham
 Created: 2026-02-12
-Modified: 2026-09-30
-Version: 1.2.0
+Modified: 2026-12-01
+Version: 1.3.0
 ==============================================================================
 Document Type: Reference
 Audience: Developer
@@ -381,3 +381,34 @@ The same boot also deployed `triage` at 17:14:36 MDT, whose collector opened run
 
 **Revisit When**:
 - A shutdown takes longer than `TimeoutStopSec=600`. systemd would then kill the script and Docker would stop the remainder, still gracefully but unordered.
+
+## ADR-031: Optional Local DNS-over-HTTPS Resolver (NextDNS CLI) With Gateway Fallback
+
+**Decision**: The hub ships an optional `nextdns` service: the [NextDNS CLI](https://github.com/nextdns/nextdns) in a hardened container on `troxy`, forwarding queries over DNS-over-HTTPS and caching answers. A deployment that wants it lists the resolver first and its normal LAN resolver second in the `dns` setting of the containers that should use it. The profile id lives in a Docker secret (a CLI config file), not in the compose file or `.env`.
+
+**Context**: Docker's embedded resolver forwards container queries to the host's resolver over plain UDP, once, with no cache. On the reference deployment, the LAN gateway redirected every port 53 query to an upstream resolver over plain UDP. On 2026-12-01 about 162,000 upstream timeouts had accumulated since 2026-10-24, and a connection-table trace of 600 test queries showed every lost query leaving the gateway without a reply. TCP port 53 and DoH lost nothing in the same tests. Go clients and other apps with short timeouts report this as `lookup ... server misbehaving`.
+
+**Rationale**:
+- **DoH rides TCP**, so a lost packet is retransmitted instead of becoming a failed lookup.
+- **A cache** removes most upstream queries for repeated names.
+- **The same filtering profile** applies, because the CLI sends the profile id in the DoH path. A gateway that maps several devices to different profiles keeps doing so for everything else.
+- **Fail-open by construction.** Docker tries the next `dns` server when the first does not answer. The resolver is never the only path, so its failure costs latency (measured about 4 s per lookup with a dead first server) rather than DNS.
+- **Least privilege.** Non-root, read-only root filesystem, all capabilities dropped except `NET_BIND_SERVICE`, memory and CPU limits, and no host paths.
+- **No bootstrap dependency.** The CLI starts from hardcoded NextDNS addresses, not from system DNS, so it does not depend on the resolvers it fronts.
+
+**Alternatives Considered**:
+- **DNS-over-TLS on the gateway**: rejected here. It is gateway-specific, one profile would replace per-device profiles, and a failed TLS setup takes down DNS for the whole LAN.
+- **The CLI on the gateway**: rejected. A single stalled upstream can black out all lookups (nextdns/nextdns issues 1110 and 1122), and the gateway has no fallback.
+- **A different DoH forwarder (for example dnscrypt-proxy)**: rejected. It would drop the per-profile filtering and analytics that the deployment already relies on.
+- **A daemon-wide `dns` setting**: not part of this ADR. It needs a Docker restart, and containers outside `troxy` cannot reach the resolver because of bridge isolation, so each of their lookups would wait for the fallback. A deployment can adopt it after auditing those containers.
+
+**Consequences**:
+- The service is opt-in: without the secret file it stays unhealthy and nothing points at it.
+- Clients need a second `dns` server; with only this resolver listed, its failure is a DNS outage.
+- Each lookup waits about 4 s while the first server is dead. A watchdog that restarts the container after repeated health failures is recommended and is not part of this change.
+- Upstream fixes for stalled-upstream blackouts landed on the CLI's `master` branch in 2026 and may not yet be in the pinned release. The tag is bumped by review, never `latest`.
+- The health check uses `nslookup` from the image; verify it on first deploy.
+
+**Revisit When**:
+- A CLI release contains the stalled-upstream fixes, or the pinned tag changes.
+- Docker gains health-aware ordering of external DNS servers, which would remove the per-lookup wait.

@@ -4,8 +4,8 @@
 # Description: Core hub services - proxy, auth, security, database, cache
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-11-26
-# Version: 1.1.0
+# Modified: 2026-12-01
+# Version: 1.2.0
 # Host: Your Server
 # ==============================================================================
 # Component: spoke hub
@@ -13,7 +13,8 @@
 # Security: non-root (UID:PUID/GID:DGID), secrets via /run/secrets/, caps dropped
 # ==============================================================================
 # Services: socket-proxy, socket-proxy-sablier, traefik, authentik,
-#           authentik-worker, crowdsec, postgres-hub, redis, sablier
+#           authentik-worker, crowdsec, postgres-hub, redis, sablier,
+#           geoipupdate, nextdns (optional DoH resolver)
 # Container Images: See shared/env/hub.env for complete image paths and versions
 # Networks:
 #   - soxy (192.168.33.0/24) - socket proxy isolated network
@@ -93,6 +94,10 @@ secrets:
     file: ${SECRETS_DIR}/maxmind/maxmind_account_id
   maxmind_license_key:
     file: ${SECRETS_DIR}/maxmind/maxmind_license_key
+
+  # NextDNS CLI config file (holds the profile id; see ADR-031)
+  nextdns_config:
+    file: ${SECRETS_DIR}/nextdns/nextdns.conf
 
   # TLS certificates — one pair per domain served by this instance
   # Deployers: rename/symlink actual cert files to match these paths
@@ -851,6 +856,51 @@ services:
     secrets:
       - maxmind_account_id
       - maxmind_license_key
+
+  #======================================
+  # NEXTDNS - Local DNS-over-HTTPS resolver with cache (ADR-031)
+  #======================================
+  nextdns:
+    <<: *log_small
+    image: ${NEXTDNS_IMAGE}
+    hostname: nextdns
+    container_name: nextdns
+    restart: unless-stopped
+    command: ["run", "-config-file=/run/secrets/nextdns_config"]
+
+    security_opt:
+      - no-new-privileges=true
+    read_only: true
+    mem_limit: 128M
+    cpus: 0.5
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    user: ${PUID}:${DGID}
+
+    networks:
+      troxy:
+        ipv4_address: ${NEXTDNS_IP_T}
+
+    environment:
+      - TZ=${TZ}
+
+    volumes:
+      - ${LOCALTIME}:/etc/localtime:ro
+
+    tmpfs:
+      - /run/:rw,size=1m,mode=1777
+
+    secrets:
+      - nextdns_config
+
+    healthcheck:
+      test: ["CMD", "nslookup", "dns.nextdns.io", "127.0.0.1"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 15s
 
   #======================================
   # SABLIER - On-Demand Container Manager

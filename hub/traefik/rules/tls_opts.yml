@@ -4,8 +4,8 @@
 # Description: TLS security options (cipher suites, curve preferences)
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-04-22
-# Version: 1.0.1
+# Modified: 2026-12-03
+# Version: 1.1.0
 # Host: Your Server
 # ==============================================================================
 # Type: Traefik Dynamic Config (tls options)
@@ -30,6 +30,9 @@ tls:
         - TLS_CHACHA20_POLY1305_SHA256
         - TLS_FALLBACK_SCSV
       curvePreferences:
+        # Hybrid post-quantum key exchange. The classical curves below remain for
+        # clients that do not offer it.
+        - X25519MLKEM768
         - CurveP521
         - CurveP384
       sniStrict: true

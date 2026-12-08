@@ -5,8 +5,8 @@
 # Description: Clean up old form submissions from portfolio database
 # Author: Matt Barham
 # Created: 2026-02-11
-# Modified: 2026-04-22
-# Version: 2.0.1
+# Modified: 2026-12-08
+# Version: 2.0.2
 # Host: Your Server
 # ==============================================================================
 # Type: Shell Script (Bash)
@@ -41,8 +41,8 @@ printf "Cleaning up portfolio form submissions older than %d hours...\n" "${RETE
 
 DELETED_COUNT=$(docker exec -e PGPASSWORD="${DB_PASSWORD}" "${POSTGRES_CONTAINER}" \
     psql -U "${DB_USER}" -d "${DB_NAME}" -t -c \
-    "DELETE FROM form_submissions WHERE submitted_at < NOW() - INTERVAL '${RETENTION_HOURS} hours'; SELECT ROW_COUNT();" \
-    2>&1 | grep -oP '^\s*\K\d+' || echo "0")
+    "DELETE FROM form_submissions WHERE submitted_at < NOW() - INTERVAL '${RETENTION_HOURS} hours';" \
+    2>&1 | grep -oP '^DELETE \K\d+' || echo "0")
 
 if [[ "${DELETED_COUNT}" =~ ^[0-9]+$ ]]; then
     printf "Cleanup complete: %d old submissions removed\n" "${DELETED_COUNT}"

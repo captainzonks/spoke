@@ -4,12 +4,12 @@
 # Description: Custom Traefik build with entrypoint/healthcheck scripts
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-11-25
-# Version: 3.8.0-custom
+# Modified: 2026-12-08
+# Version: 3.8.1-custom
 # Host: Your Server
 # ==============================================================================
 # Type: Dockerfile
-# Base Image: traefik:v3.8.0
+# Base Image: traefik:v3.8.1
 # Component: spoke hub / service: traefik
 # Security: non-root user execution, plugin readiness validation
 # ==============================================================================
@@ -19,7 +19,7 @@
 #   - curl, netcat-openbsd: for connectivity checks
 # ==============================================================================
 
-FROM traefik:v3.8.0
+FROM traefik:v3.8.1
 
 ARG USER_ID
 ARG GROUP_ID

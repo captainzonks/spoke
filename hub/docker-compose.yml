@@ -4,8 +4,8 @@
 # Description: Core hub services - proxy, auth, security, database, cache
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-12-07
-# Version: 1.2.2
+# Modified: 2026-12-08
+# Version: 1.2.3
 # Host: Your Server
 # ==============================================================================
 # Component: spoke hub
@@ -640,7 +640,7 @@ services:
       ### PLUGINS
       # CrowdSec Bouncer
       - --experimental.plugins.crowdsec-bouncer-traefik-plugin.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      - --experimental.plugins.crowdsec-bouncer-traefik-plugin.version=v1.8.2
+      - --experimental.plugins.crowdsec-bouncer-traefik-plugin.version=v1.8.3
       # Header Transformation
       - --experimental.plugins.htransformation.modulename=github.com/tomMoulard/htransformation
       - --experimental.plugins.htransformation.version=v0.4.1

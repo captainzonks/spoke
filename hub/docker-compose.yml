@@ -5,7 +5,7 @@
 # Author: Matt Barham
 # Created: 2026-02-12
 # Modified: 2026-12-07
-# Version: 1.2.1
+# Version: 1.2.2
 # Host: Your Server
 # ==============================================================================
 # Component: spoke hub
@@ -744,6 +744,8 @@ services:
       - AUTHENTIK_EMAIL__FROM=${SERVICES_EMAIL}
       - AUTHENTIK_SECRET_KEY=file:///run/secrets/authentik_secret_key
       - AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS=${AUTHENTIK_LISTEN__TRUSTED_PROXY_CIDRS}
+      - AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__GEOIP=${GEOIP_CITY_DB}
+      - AUTHENTIK_EVENTS__CONTEXT_PROCESSORS__ASN=${GEOIP_ASN_DB}
       - AUTHENTIK_LOG_LEVEL=info
       - AUTHENTIK_DISABLE_STARTUP_ANALYTICS=false
       - AUTHENTIK_DISABLE_UPDATE_CHECK=false
@@ -756,8 +758,9 @@ services:
     volumes: &auth_vol
       - ${APPDATA_DIR}/authentik/data/:/data/:rw
       - ${APPDATA_DIR}/authentik/custom-templates/:/templates/:rw
-      # GeoIP/ASN enrichment — Authentik defaults to /geoip/GeoLite2-City.mmdb
-      # and /geoip/GeoLite2-ASN.mmdb, so mounting here is enough (no env vars).
+      # GeoIP/ASN enrichment — geoipupdate writes the GeoLite2 files here. The
+      # paths are set in the environment block because authentik 2026.11 defaults
+      # to /geoip/dbip-*-lite.mmdb, which this mount hides.
       - ${APPDATA_DIR}/geoip/:/geoip/:ro
       - ${LOCALTIME}:/etc/localtime:ro
 

@@ -4,17 +4,17 @@
 # Description: Custom CrowdSec build with non-root user configuration
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-11-10
-# Version: 1.8.2-custom
+# Modified: 2026-12-08
+# Version: 1.8.3-custom
 # Host: Your Server
 # ==============================================================================
 # Type: Dockerfile
-# Base Image: crowdsecurity/crowdsec:v1.8.2
+# Base Image: crowdsecurity/crowdsec:v1.8.3
 # Component: spoke hub / service: crowdsec
 # Security: non-root user, proper plugin permissions
 # ==============================================================================
 
-FROM crowdsecurity/crowdsec:v1.8.2
+FROM crowdsecurity/crowdsec:v1.8.3
 
 ARG USER_ID
 ARG GROUP_ID

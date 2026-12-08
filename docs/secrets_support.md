@@ -9,8 +9,8 @@ Description: Comprehensive reference for Docker secrets support across all
              custom implementations, and workarounds for each service type.
 Author: Matt Barham
 Created: 2025-07-26
-Modified: 2026-02-18
-Version: 3.1.0
+Modified: 2026-12-08
+Version: 3.1.1
 ==============================================================================
 Document Type: Reference
 Audience: System Administrator
@@ -121,7 +121,7 @@ secrets:
 #### CrowdSec
 **Support**: Custom (Spoke Implementation)
 **Format**: `VAR_FILE=/run/secrets/secret_name`
-**Image**: `rome/crowdsec:v1.8.2-custom`
+**Image**: `rome/crowdsec:v1.8.3-custom`
 
 Spoke's custom build adds `_FILE` support via entrypoint preprocessing.
 

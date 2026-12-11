@@ -4,8 +4,8 @@
 # Description: Core hub services - proxy, auth, security, database, cache
 # Author: Matt Barham
 # Created: 2026-02-12
-# Modified: 2026-12-08
-# Version: 1.2.3
+# Modified: 2026-12-11
+# Version: 1.2.4
 # Host: Your Server
 # ==============================================================================
 # Component: spoke hub
@@ -463,10 +463,9 @@ services:
       troxy:
         ipv4_address: ${CROWDSEC_IP_T}
 
-    ports:
-      - ${CROWDSEC_PORT}:8080
-      - ${CROWDSEC_METRICS_PORT}:6069
-      - ${CROWDSEC_APPSEC_PORT}:7422
+    # No published ports: LAPI (8080), metrics (6069) and AppSec (7422) are
+    # reached by container name over the Docker networks. Publishing them would
+    # expose them on every host interface, bypassing the host firewall.
 
     depends_on:
       postgres-hub:
@@ -562,8 +561,8 @@ services:
     ports:
       - 80:80/tcp
       - 443:443/tcp
-      - 8081:8081/tcp
-      - 8082:8082/tcp
+    # ping (8081) and metrics (8082) entrypoints stay internal: the healthcheck
+    # runs in the container and Prometheus scrapes traefik:8082 over the network.
 
     healthcheck:
       test: ["CMD-SHELL", "/traefik-healthcheck.sh"]
@@ -713,9 +712,11 @@ services:
       troxy:
         ipv4_address: ${AUTH_IP_T}
 
+    # Loopback only: Traefik reaches authentik:9000 over the network. Binding
+    # to all interfaces would bypass Traefik, CrowdSec and AppSec.
     ports:
-      - ${AUTH_PORT_HTTP}:9000
-      - ${AUTH_PORT_HTTPS}:9443
+      - 127.0.0.1:${AUTH_PORT_HTTP}:9000
+      - 127.0.0.1:${AUTH_PORT_HTTPS}:9443
 
     command:
       - server

@@ -7,8 +7,8 @@ CHANGELOG.md - Release history
 Description: Notable changes in each release, newest first
 Author: Matt Barham
 Created: 2026-09-27
-Modified: 2026-12-18
-Version: 1.5.7
+Modified: 2026-12-21
+Version: 1.5.8
 ==============================================================================
 Document Type: Changelog
 Audience: Operator, Module Developer
@@ -21,6 +21,12 @@ All notable changes to this project are documented here. The format follows
 follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). What
 counts as a breaking change for a Spoke module is defined in the Spoke hub's
 ADR-029.
+
+## [1.5.8] - 2026-12-21
+
+### Fixed
+
+- Bump Traefik to 3.8.3 and Authentik to 2026.11.1 (#96)
 
 ## [1.5.7] - 2026-12-18
 
